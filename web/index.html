@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>“望舒·玄穹”国际月球科研站 (WANGSHU-ARC) — 交互式三维数字孪生与仿真平台</title>
+<meta name="description" content="《无人自主建造系统》课程综合设计交互式三维数字孪生、AHP-TOPSIS选址仿真与商业财务模型平台" />
+<style>
+  :root {
+    --navy: #0B132B;
+    --slate: #1C2541;
+    --steel: #3A506B;
+    --mist: #F4F6F9;
+    --surface: #FFFFFF;
+    --border: #CBD5E1;
+    --text: #0F172A;
+    --muted: #5C677D;
+    --gold: #E09F3E;
+    --gold-deep: #B45309;
+    --cyan: #0096C7;
+    --emerald: #2A9D8F;
+    --coral: #D64933;
+    --radius: 10px;
+    --shadow: 0 8px 24px rgba(11, 19, 43, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background: var(--mist);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  /* Header Navigation */
+  header.topbar {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-bottom: 3px solid var(--gold);
+    padding: 14px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    background: radial-gradient(circle at 35% 35%, #1C2541, #060B19);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #FFFFFF;
+  }
+  .brand p {
+    font-size: 11.5px;
+    color: #94A3B8;
+  }
+  nav.tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  nav.tabs button {
+    background: rgba(255,255,255,0.06);
+    color: #CBD5E1;
+    border: 1px solid rgba(255,255,255,0.14);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
+  }
+  nav.tabs button:hover {
+    background: rgba(255,255,255,0.14);
+    color: #FFFFFF;
+  }
+  nav.tabs button.active {
+    background: var(--gold);
+    color: var(--navy);
+    border-color: var(--gold);
+    font-weight: 800;
+  }
+
+  /* Main Container */
+  main.shell {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px 24px 36px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Telemetry KPI Ribbon */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--navy);
+  }
+  .kpi-card.gold { border-top-color: var(--gold); }
+  .kpi-card.cyan { border-top-color: var(--cyan); }
+  .kpi-card.emerald { border-top-color: var(--emerald); }
+  .kpi-card.coral { border-top-color: var(--coral); }
+  .kpi-label {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .kpi-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 2px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* 3D Workspace Layout */
+  .twin-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .twin-layout { grid-template-columns: 1fr; }
+  }
+  .viewport-card {
+    background: #060B19;
+    border-radius: var(--radius);
+    border: 1px solid var(--slate);
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(11,19,43,0.22);
+    position: relative;
+  }
+  .viewport-toolbar {
+    background: rgba(11, 19, 43, 0.94);
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #E2E8F0;
+    font-size: 12.5px;
+  }
+  .phase-btns {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .phase-btns button {
+    background: rgba(255,255,255,0.08);
+    color: #CBD5E1;
+    border: 1px solid rgba(255,255,255,0.16);
+    padding: 5px 11px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .phase-btns button.active {
+    background: var(--cyan);
+    color: #FFFFFF;
+    border-color: var(--cyan);
+  }
+  .slider-inline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #CBD5E1;
+  }
+  .slider-inline input[type="range"] {
+    accent-color: var(--gold);
+    width: 145px;
+  }
+  #sceneCanvas {
+    display: block;
+    width: 100%;
+    height: 560px;
+    cursor: grab;
+    background: radial-gradient(ellipse at 50% 20%, #101A35 0%, #050914 75%);
+  }
+  #sceneCanvas:active { cursor: grabbing; }
+  .viewport-hint {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    background: rgba(11,19,43,0.78);
+    color: #CBD5E1;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    pointer-events: none;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .viewport-legend {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    background: rgba(11,19,43,0.82);
+    color: #E2E8F0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* Inspector Sidebar */
+  .inspector {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .inspector h2 {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--navy);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 2px solid var(--gold);
+  }
+  .module-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .mod-chip {
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--mist);
+    color: var(--navy);
+    cursor: pointer;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  .mod-chip.active {
+    background: var(--navy);
+    color: var(--gold);
+    border-color: var(--navy);
+  }
+  .spec-list {
+    list-style: none;
+    margin: 10px 0 14px;
+  }
+  .spec-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px dashed #E2E8F0;
+    font-size: 12.5px;
+  }
+  .spec-list li span:first-child { color: var(--muted); }
+  .spec-list li span:last-child { font-weight: 700; color: var(--navy); text-align: right; }
+  .thermal-box {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--coral);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12px;
+    margin-top: 10px;
+  }
+
+  /* Two-Column Panels for AHP & Finance Labs */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .panel-card h2 {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .panel-card .lead {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .control-row {
+    margin-bottom: 13px;
+  }
+  .control-row label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .control-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+  }
+  .btn-reset {
+    background: var(--navy);
+    color: #FFFFFF;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 6px;
+    font-family: inherit;
+  }
+  .btn-reset:hover { background: var(--slate); }
+
+  /* Bar & Table Styling */
+  .rank-item {
+    margin-bottom: 12px;
+  }
+  .rank-hdr {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .bar-track {
+    height: 14px;
+    background: #E2E8F0;
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 7px;
+    transition: width 0.25s ease;
+  }
+  canvas.chart-canvas {
+    width: 100%;
+    height: 310px;
+    display: block;
+    background: #FFFFFF;
+  }
+  table.data-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 14px;
+  }
+  table.data-tbl th {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 700;
+  }
+  table.data-tbl td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  table.data-tbl tr:nth-child(even) td { background: #F8FAFC; }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge.gold { background: #FEF3C7; color: #92400E; }
+  .badge.cyan { background: #E0F2FE; color: #0369A1; }
+  .badge.emerald { background: #D1FAE5; color: #065F46; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 48 48" width="32" height="32">
+        <path d="M29 8A16 16 0 1 0 38 35A13 13 0 1 1 29 8Z" fill="#E09F3E"/>
+        <path d="M19 31 A9 9 0 0 1 35 31 Z" fill="none" stroke="#F4F6F9" stroke-width="2"/>
+        <ellipse cx="26" cy="28" rx="17" ry="6" transform="rotate(-24 26 28)" fill="none" stroke="#00A8E8" stroke-width="1.8"/>
+        <circle cx="27" cy="14" r="2.2" fill="#00A8E8"/>
+      </svg>
+    </div>
+    <div>
+      <h1>“望舒·玄穹”国际月球科研站 · 三维数字孪生仿真平台</h1>
+      <p>WANGSHU-ARC Interactive Digital Twin · SR-CR1 沙克尔顿-德格拉什连接脊 (89.45°S, 137.40°W)</p>
+    </div>
+  </div>
+  <nav class="tabs" id="mainTabs">
+    <button class="active" data-tab="twin">3D 月面基地数字孪生</button>
+    <button data-tab="site">AHP-TOPSIS 选址模拟器</button>
+    <button data-tab="finance">商业盈利与聚变经济模型</button>
+    <button data-tab="systems">装备谱系与闭环生保</button>
+  </nav>
+</header>
+
+<main class="shell">
+  <!-- LIVE KPI STRIP -->
+  <section class="kpi-grid">
+    <div class="kpi-card gold">
+      <div class="kpi-label">当前仿真阶段与驻留人数</div>
+      <div class="kpi-value" id="kpiPhase">四期 · 32 人</div>
+      <div class="kpi-sub" id="kpiPhaseSub">2041–2045 双核聚变工业枢纽</div>
+    </div>
+    <div class="kpi-card cyan">
+      <div class="kpi-label">全站实时发电功率 / 负荷</div>
+      <div class="kpi-value" id="kpiPower">24.4 MWe</div>
+      <div class="kpi-sub" id="kpiPowerSub">20MW 无水DEC聚变 + 裂变 + VSAT</div>
+    </div>
+    <div class="kpi-card coral">
+      <div class="kpi-label">月表外温 → 2.8m穹顶内温</div>
+      <div class="kpi-value" id="kpiTemp">-42℃ → 21.0℃</div>
+      <div class="kpi-sub">趋肤 δ=0.099m · 辐射 28.9 mSv/yr</div>
+    </div>
+    <div class="kpi-card emerald">
+      <div class="kpi-label">ISRU 原位建材与水自给</div>
+      <div class="kpi-value" id="kpiIsru">95.4% / 240t</div>
+      <div class="kpi-sub">O₂ 100% · 水 98.6% · 食物 88%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">23年商业财务回报 (实时)</div>
+      <div class="kpi-value" id="kpiIrr">IRR 11.46%</div>
+      <div class="kpi-sub" id="kpiNpvSub">NPV +$6.88B · 2045年收回全投</div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 1: 3D DIGITAL TWIN ==================== -->
+  <section class="tab-panel active" id="tab-twin">
+    <div class="twin-layout">
+      <div class="viewport-card">
+        <div class="viewport-toolbar">
+          <div class="phase-btns" id="phaseBtns">
+            <button data-phase="1">一期 2029 (先驱)</button>
+            <button data-phase="2">二期 2034 (8人)</button>
+            <button data-phase="3">三期 2038 (20人)</button>
+            <button class="active" data-phase="4">四期 2045 (32人·聚变)</button>
+          </div>
+          <div class="slider-inline">
+            <span>南极太阳方位角: <strong id="sunDegVal">45°</strong></span>
+            <input type="range" id="sunSlider" min="0" max="360" value="45" />
+            <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" id="autoOrbit" checked /> 自动巡航
+            </label>
+          </div>
+        </div>
+        <canvas id="sceneCanvas"></canvas>
+        <div class="viewport-hint">鼠标左键拖拽旋转 3D 视角 · 滚轮缩放 · 点击建筑或右侧标签查看工程参数</div>
+        <div class="viewport-legend">
+          <span><i class="dot" style="background:#D64933"></i>玄穹居住/科研群</span>
+          <span><i class="dot" style="background:#2A9D8F"></i>CELSS生态农业</span>
+          <span><i class="dot" style="background:#E09F3E"></i>15m VSAT光伏塔</span>
+          <span><i class="dot" style="background:#00A8E8"></i>FLOAT磁浮轨 & 制水</span>
+          <span><i class="dot" style="background:#F59E0B"></i>D-³He无水聚变站</span>
+        </div>
+      </div>
+
+      <aside class="inspector">
+        <h2>子系统工程遥测检视器</h2>
+        <div class="module-chip-list" id="modChips"></div>
+        <div id="modDetail"></div>
+        <div class="thermal-box" id="liveTelemetryBox">
+          <strong>实时极昼热工与阴影仿真：</strong><br/>
+          正在根据太阳掠射方位角计算南极连接脊光照强度与 2.8m 榫卯砖壳传热衰减...
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: AHP-TOPSIS LAB ==================== -->
+  <section class="tab-panel" id="tab-site">
+    <div class="lab-grid">
+      <div class="panel-card">
+        <h2>AHP 七维准则权重交互调节</h2>
+        <p class="lead">拖动任意权重滑块，系统自动归一化并实时重新解算 6 大候选场址的 TOPSIS 相对贴近度 Ci 与排序，验证 SR-CR1 主站决策的稳健性。</p>
+        <div id="ahpSliders"></div>
+        <button class="btn-reset" id="resetAhp">恢复标准 AHP 权重 (CR=0.024)</button>
+      </div>
+      <div class="panel-card">
+        <h2>六大候选场址实时 TOPSIS 综合排序</h2>
+        <p class="lead">对比 5 处南极极地场址与 1 处赤道高钛熔岩管场址（EQ-MTP），直观呈现“南极主核 + 静海副核”双核架构的科学依据。</p>
+        <div id="topsisBars"></div>
+        <table class="data-tbl">
+          <thead>
+            <tr><th>场址</th><th>坐标</th><th>15m塔光照</th><th>距PSR</th><th>He-3品位</th><th>双核工程角色</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>SR-CR1 连接脊</strong></td><td>89.45°S, 137.4°W</td><td>93.8%</td><td>2.4 km</td><td>5.5 ppb</td><td><span class="badge gold">★ 主基地核心</span></td></tr>
+            <tr><td>SR-SHK 沙克尔顿缘</td><td>89.70°S, 129.2°E</td><td>89.5%</td><td>1.2 km</td><td>5.0 ppb</td><td>水冰探测备份区</td></tr>
+            <tr><td>SR-DG2 德格拉什二区</td><td>88.31°S, 88.3°W</td><td>84.0%</td><td>3.8 km</td><td>5.4 ppb</td><td>微冷阱采冰扩展</td></tr>
+            <tr><td>SR-MLT 马拉珀特山</td><td>86.02°S, 2.9°E</td><td>86.2%</td><td>18.0 km</td><td>5.8 ppb</td><td><span class="badge cyan">▲ 对地直连中继</span></td></tr>
+            <tr><td>SR-CAB 卡比厄斯坑</td><td>84.90°S, 35.5°W</td><td>71.0%</td><td>4.5 km</td><td>5.6 ppb</td><td>LCROSS挥发分采样</td></tr>
+            <tr><td><strong>EQ-MTP 静海熔岩管</strong></td><td>8.33°N, 33.2°E</td><td>50.0%</td><td>无水冰</td><td><strong>21.5 ppb</strong></td><td><span class="badge emerald">◆ 四期氦-3副核</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: FINANCIAL SIMULATOR ==================== -->
+  <section class="tab-panel" id="tab-finance">
+    <div class="lab-grid">
+      <div class="panel-card">
+        <h2>商业敏感性与压力测试控制台</h2>
+        <p class="lead">调整氦-3量子/聚变市场均价、重型火箭发射 CAPEX、折现率 WACC 与轨边推进剂售价，实时评估项目盈利韧性。</p>
+        <div class="control-row">
+          <label><span>氦-3 市场销售均价</span><span id="lblHe3">100% (基准 $11M/kg)</span></label>
+          <input type="range" id="slHe3" min="50" max="150" value="100" />
+        </div>
+        <div class="control-row">
+          <label><span>地月重型运价 / CAPEX 系数</span><span id="lblCapex">100% ($24.8B)</span></label>
+          <input type="range" id="slCapex" min="75" max="135" value="100" />
+        </div>
+        <div class="control-row">
+          <label><span>推进剂与载荷综合营收倍率</span><span id="lblRev">100%</span></label>
+          <input type="range" id="slRev" min="75" max="130" value="100" />
+        </div>
+        <div class="control-row">
+          <label><span>加权平均资本成本 WACC</span><span id="lblWacc">6.5%</span></label>
+          <input type="range" id="slWacc" min="40" max="100" value="65" />
+        </div>
+        <button class="btn-reset" id="resetFin">重置基准财务情景</button>
+
+        <div class="thermal-box" style="border-left-color: var(--emerald); margin-top: 16px;" id="finSummaryBox"></div>
+      </div>
+
+      <div class="panel-card">
+        <h2>2028–2050 年度净现金流与累计回收曲线（实时重算）</h2>
+        <p class="lead">柱状为年度净现金流（红负绿正），深蓝折线为累计净现金流，虚金线为零盈亏平衡点。</p>
+        <canvas id="finCanvas" class="chart-canvas"></canvas>
+        <table class="data-tbl">
+          <thead>
+            <tr><th>融资通道</th><th>占比</th><th>金额 ($B)</th><th>资金属性与风控机制</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>多边主权政府专项拨款</td><td>42%</td><td>$10.42B</td><td>覆盖一/二期高风险基建与国际主权背书</td></tr>
+            <tr><td>商业航天/能源/量子 PPP 联投</td><td>25%</td><td>$6.20B</td><td>企业现金/设备入股换取泊位与资源折扣</td></tr>
+            <tr><td>深空绿色基建债 + ³He/LOX 远期预售</td><td>18%</td><td>$4.46B</td><td>借鉴 Interlune 5亿美元远期长单锁定需求</td></tr>
+            <tr><td>航天产业基金、ABS 与文旅 IP 众筹</td><td>15%</td><td>$3.72B</td><td>三期租赁现金流证券化 + 全民科普版权</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: ROBOTS & ECLSS ==================== -->
+  <section class="tab-panel" id="tab-systems">
+    <div class="panel-card" style="margin-bottom:18px;">
+      <h2>六大无人自主建造装备谱系（总计 51 台 · L1–L5 协同架构）</h2>
+      <p class="lead">融合华科“月蛛”、NASA RASSOR/CADRE/FLOAT、ICON 增材建造与 Interlune 采掘技术，全系搭载蓝幽灵号实测级 EDS 主动静电防尘盾。</p>
+      <table class="data-tbl">
+        <thead>
+          <tr><th>代号</th><th>装备名称</th><th>对标原型</th><th>质量 / 功率</th><th>编队</th><th>核心能力指标</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>WS-S1</strong></td><td>玄瞳·月面巡检跳跃器</td><td>ETH MoonWalker + 嫦娥7</td><td>85 kg / 320 W</td><td>8 台</td><td>16 DoF · 5cm LiDAR测绘 · PSR跳跃探冰 · 超声探伤</td></tr>
+          <tr><td><strong>WS-E2</strong></td><td>玄犁·双滚筒零反力挖掘机</td><td>NASA RASSOR / IPEx</td><td>420 kg / 1.8 kW</td><td>6 台</td><td>1/6g 反向自抵消反力 · 钛网轮 · 产能 12 t/h</td></tr>
+          <tr><td><strong>WS-A3</strong></td><td>玄蛛·六足高精度拼装蛛</td><td>华科“月蛛”+ ATHLETE</td><td>680 kg / 2.4 kW</td><td>6 台</td><td>32 DoF · ±1.5mm 榫卯砖干砌 · 激光视觉伺服</td></tr>
+          <tr><td><strong>WS-P4</strong></td><td>玄熔·微波/太阳光3D打印车</td><td>ICON Olympus + ESA</td><td>1,450 kg / 18 kW</td><td>4 台</td><td>聚光+2.45GHz双模烧结 · 0.45 m³/h · 防爆护堤</td></tr>
+          <tr><td><strong>WS-F5</strong></td><td>玄驭·FLOAT柔性磁浮车</td><td>NASA JPL NIAC FLOAT</td><td>120 kg / 0W 无源</td><td>24 台</td><td>热解石墨悬浮15mm · 零轮轴零扬尘 · 日运 120 t</td></tr>
+          <tr><td><strong>WS-H6</strong></td><td>玄矿·氦-3连续采掘车</td><td>Interlune-Vermeer</td><td>3,800 kg / 65 kW</td><td>3 台</td><td>静海高钛月壤 100 t/h · 700℃ 脱气 + Cold Capture</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card coral">
+        <div class="kpi-label">无水 D-³He DEC 核聚变效率</div>
+        <div class="kpi-value">76.5%</div>
+        <div class="kpi-sub">较水蒸汽循环散热面积降 97.5% (仅833m²)</div>
+      </div>
+      <div class="kpi-card cyan">
+        <div class="kpi-label">三阶段电化学法制水产能</div>
+        <div class="kpi-value">240 t / 年</div>
+        <div class="kpi-sub">初期LH₂ 1:9 → 中科院55kg/t → PSR冰矿</div>
+      </div>
+      <div class="kpi-card emerald">
+        <div class="kpi-label">CELSS 闭环生命保障 (24人)</div>
+        <div class="kpi-value">100 / 98.6 / 88%</div>
+        <div class="kpi-sub">氧气 / 水 / 食物再生率 · 444m² 立体气雾培</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">可 3D 打印实体模型 (STL)</div>
+        <div class="kpi-value">3 套水密网格</div>
+        <div class="kpi-sub">玄穹穹顶 · 燕尾榫卯砖 · LOLA 南极地形浮雕</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ===================== MASTER DATA =====================
+const MODULES = [
+  {
+    id: "habitat", name: "玄穹居住与科研群", phase: 2, color: "#D64933", x: 0, y: 0, r: 34, h: 24,
+    specs: [
+      ["建筑构型", "6座 Ø17.6m 双壳复式悬链穹顶"],
+      ["外壳防护", "2.8m 榫卯烧结月壤砖 (58 MPa)"],
+      ["内胆与绝热", "12mm Kevlar囊 + 120mm 真空气凝胶"],
+      ["舱内环境", "21.0±0.4℃ · 28.9 mSv/yr · <42 dB"],
+      ["净居住容积", "2,580 m³ (人均 107.5 m³ · 驻留 32人)"]
+    ],
+    desc: "采用三层洁污分离人因精装（底层Suitport无尘气闸与五大MEP管网、中层昼夜节律舒居舱、顶层生态科研氧吧），彻底攻克300℃温差与空间辐射。"
+  },
+  {
+    id: "celss", name: "月宫-望舒生态农业舱", phase: 2, color: "#2A9D8F", x: -46, y: 20, r: 22, h: 18,
+    specs: [
+      ["种植规模", "444 m² 四层立体无土气雾培"],
+      ["生物组合", "小麦/大豆/草莓 + 螺旋藻 + 黄粉虫"],
+      ["物质闭环率", "O₂ 100% · 水 98.6% · 食物 88%"],
+      ["日产鲜食/氧", "鲜食 38 kg/d · 光合 O₂ 21.5 kg/d"],
+      ["地球干粮补给", "24人仅需 0.68 吨/年"]
+    ],
+    desc: "对标北航“月宫365”370天实验数据，通过超临界湿式氧化将排泄物与秸秆矿化为无臭植物营养液，实现高度自力更生。"
+  },
+  {
+    id: "vsat", name: "15m 垂直光伏塔阵 (VSAT)", phase: 1, color: "#E09F3E", x: -24, y: -62, r: 16, h: 36,
+    specs: [
+      ["装机容量", "8座 15m 追踪塔 · 峰值 2.0 MWe"],
+      ["全年光照率", "93.8% (最长月夜压缩至 4.8 天)"],
+      ["电池效率", "33%+ 四结砷化镓柔性太阳翼"],
+      ["越夜储能", "380 Wh/kg 固态锂金属电池 + RFC"],
+      ["防尘技术", "NASA 2025 实测级 EDS 主动静电清尘"]
+    ],
+    desc: "沿连接脊最高等高线错列排布，360°水平追踪南极极低掠射角太阳光，成为一期至四期零燃料绿色电源基石。"
+  },
+  {
+    id: "landing", name: "烧结着陆港 LP-1 & 护堤", phase: 1, color: "#64748B", x: -115, y: -10, r: 30, h: 10,
+    specs: [
+      ["坪面工艺", "Ø80m 微波烧结六边形榫卯抗热坪"],
+      ["羽流防护", "8m 3D打印抛物面护堤 (削减动能96%)"],
+      ["安全隔离", "距生活核心 1.5 km · 配 LP-2 救生坪"],
+      ["适配火箭", "CZ-10 / CZ-9R / Starship / Blue Moon"],
+      ["应急撤离", "常备双艘满加注返地救生艇 (72h撤离)"]
+    ],
+    desc: "一期先驱机器人优先建成的首个基础设施，消除重型着陆器羽流高速碎石溅射，保障全周期 45 发次安全高频起降。"
+  },
+  {
+    id: "isru", name: "电化学制水与 ISRU 工厂", phase: 2, color: "#00A8E8", x: 56, y: 28, r: 26, h: 16,
+    specs: [
+      ["初期制水", "12t 液氢 × 9倍杠杆还原钛铁矿 → 108t 水"],
+      ["中期突破", "中科院内源氢聚光窑 (55kg/t) + MRE电解"],
+      ["远期产能", "PSR 采冰年产水 240 t / 推进剂 210 t"],
+      ["金属联产", "MRE 1600℃ 联产 Fe/Ti/Si 合金 110 t/年"],
+      ["推进剂售价", "$450/kg 轨道交货（地球运价的 1/8）"]
+    ],
+    desc: "三阶段梯级演进的月面化工与冶金中枢，直连 FLOAT 磁浮铁路，将月壤与极寒冰矿高效转化为生命之水与深空燃料。"
+  },
+  {
+    id: "fusion", name: "20 MWe D-³He 无水聚变站", phase: 4, color: "#F59E0B", x: 96, y: -56, r: 28, h: 20,
+    specs: [
+      ["核反应方程", "D + ³He → ⁴He (3.6MeV) + p (14.7MeV)"],
+      ["转换机理", "脉冲 FRC 电磁感应 + 静电直接发电 (DEC)"],
+      ["净发电效率", "76.5% · 零水工质 · 零蒸汽轮机"],
+      ["散热翼面积", "833 m² @620K（较蒸汽循环降 97.5%！）"],
+      ["年耗 ³He", "仅 1.20 kg/年（静海副核年产 22.04 kg）"]
+    ],
+    desc: "彻底抛弃传统“烧开水”朗肯循环，利用带电粒子96.5%能量占比实现直接电磁/静电发电，解决月面缺水与真空散热瓶颈。"
+  },
+  {
+    id: "float", name: "FLOAT 柔性磁浮无尘铁路", phase: 2, color: "#38BDF8", x: 112, y: 78, r: 22, h: 6,
+    specs: [
+      ["悬浮机理", "三层柔性薄膜 + 热解石墨被动抗磁悬浮"],
+      ["运营规模", "干线 1.5 km → 三期贯通 PSR 达 6.8 km"],
+      ["货运效能", "24台无源磁浮托盘 · 日运力 120 吨"],
+      ["防尘优势", "零车轮、零轴承、零扬尘，免道碴快速铺设"],
+      ["对标原型", "NASA JPL NIAC Phase II (2024–2026)"]
+    ],
+    desc: "贯通着陆港、居住核心、ISRU工厂与 -230℃ PSR 水冰采矿靶区的全天候无磨损物流动脉。"
+  }
+];
+
+const PHASE_META = {
+  1: { label: "一期 · 0 人无人", sub: "2028–2031 勘测与 LP-1 着陆坪基建", power: "0.16 MWe", psub: "VSAT 120kW + 40kW 裂变原型", isru: "83.3% / 0t" },
+  2: { label: "二期 · 8 人常驻", sub: "2032–2035 双壳穹顶砌筑与液氢制水", power: "1.00 MWe", psub: "VSAT 600kW + 400kW 核裂变", isru: "92.1% / 108t" },
+  3: { label: "三期 · 20 人常驻", sub: "2036–2040 PSR 采冰与商业推进剂港", power: "3.60 MWe", psub: "VSAT 1.2MW + 2.4MW 核裂变", isru: "94.6% / 240t" },
+  4: { label: "四期 · 32 人双核", sub: "2041–2045 静海³He副核与无水聚变", power: "24.4 MWe", psub: "20MW D-³He DEC + 2.4MW裂变 + 2MW光伏", isru: "95.4% / 240t" }
+};
+
+let currentPhase = 4;
+let selectedModId = "habitat";
+let sunAngleDeg = 45;
+let camYaw = -0.62;
+let camPitch = 0.54;
+let camZoom = 1.0;
+let autoOrbit = true;
+let animT = 0;
+
+// ===================== TABS =====================
+document.querySelectorAll("#mainTabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#mainTabs button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "finance") drawFinanceChart();
+  });
+});
+
+// ===================== INSPECTOR UI =====================
+const CHIP_LABELS = { habitat:"玄穹居住群", celss:"生态农业舱", vsat:"VSAT光伏塔", landing:"LP-1着陆港", isru:"电化学制水", fusion:"无水聚变站", float:"FLOAT磁浮" };
+function renderInspector() {
+  const chips = document.getElementById("modChips");
+  chips.innerHTML = "";
+  MODULES.forEach(m => {
+    const b = document.createElement("button");
+    b.className = "mod-chip" + (m.id === selectedModId ? " active" : "");
+    b.textContent = CHIP_LABELS[m.id] || m.name;
+    b.style.opacity = m.phase <= currentPhase ? "1" : "0.45";
+    b.onclick = () => { selectedModId = m.id; renderInspector(); };
+    chips.appendChild(b);
+  });
+
+  const m = MODULES.find(x => x.id === selectedModId);
+  const activeTag = m.phase <= currentPhase
+    ? `<span class="badge emerald">当前阶段已建成投运 (Phase ${m.phase})</span>`
+    : `<span class="badge gold">规划于 Phase ${m.phase} 部署</span>`;
+  let html = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong style="font-size:15px;color:#0B132B;">${m.name}</strong>
+      ${activeTag}
+    </div>
+    <p style="font-size:12.2px;color:#475569;margin-bottom:8px;">${m.desc}</p>
+    <ul class="spec-list">
+      ${m.specs.map(([k,v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("")}
+    </ul>
+  `;
+  document.getElementById("modDetail").innerHTML = html;
+}
+
+function updatePhaseKPIs() {
+  const pm = PHASE_META[currentPhase];
+  document.getElementById("kpiPhase").textContent = pm.label;
+  document.getElementById("kpiPhaseSub").textContent = pm.sub;
+  document.getElementById("kpiPower").textContent = pm.power;
+  document.getElementById("kpiPowerSub").textContent = pm.psub;
+  document.getElementById("kpiIsru").textContent = pm.isru;
+  renderInspector();
+}
+
+document.querySelectorAll("#phaseBtns button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#phaseBtns button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentPhase = parseInt(btn.dataset.phase, 10);
+    updatePhaseKPIs();
+  });
+});
+
+document.getElementById("sunSlider").addEventListener("input", e => {
+  sunAngleDeg = parseFloat(e.target.value);
+  document.getElementById("sunDegVal").textContent = Math.round(sunAngleDeg) + "°";
+  updateThermalTelemetry();
+});
+document.getElementById("autoOrbit").addEventListener("change", e => { autoOrbit = e.target.checked; });
+
+function updateThermalTelemetry() {
+  // Simulate South Pole ridge illumination dip around 240°-275° (brief 4.8-day eclipse behind distant rim)
+  const inEclipse = (sunAngleDeg > 245 && sunAngleDeg < 278);
+  const surfTemp = inEclipse ? -168 : Math.round(-45 + 50 * Math.cos((sunAngleDeg - 60) * Math.PI / 180));
+  const vsatEff = inEclipse ? 0 : 96;
+  document.getElementById("kpiTemp").textContent = `${surfTemp}℃ → 21.0℃`;
+  document.getElementById("liveTelemetryBox").innerHTML = inEclipse
+    ? `<strong>月夜短暂遮蔽工况（最长 4.8 地球日）：</strong><br/>月表外温骤降至 <strong>${surfTemp}℃</strong>，VSAT 光伏输出 0%；固态电池 + 核裂变/聚变底荷自动接管，2.8m 榫卯砖壳热惯性确保舱内纹丝不动维持 <strong>21.0±0.4℃</strong>！`
+    : `<strong>南极永昼低掠射光照工况 (方位 ${Math.round(sunAngleDeg)}°)：</strong><br/>月表外温 <strong>${surfTemp}℃</strong>，15m VSAT 垂直光伏阵自动追踪太阳，发电效率 <strong>${vsatEff}%</strong>；PSR 冷阱坑底恒温 <strong>-230℃</strong>，FLOAT 磁浮列车正常运行。`;
+}
+
+// ===================== 3D CANVAS DIGITAL TWIN ENGINE =====================
+const canvas = document.getElementById("sceneCanvas");
+const ctx = canvas.getContext("2d");
+let hitTargets = [];
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", resizeCanvas);
+
+function project(x, y, z) {
+  const cw = canvas.getBoundingClientRect().width;
+  const ch = canvas.getBoundingClientRect().height;
+  // Rotate around Z (yaw), then around X (pitch)
+  const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
+  const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+  const rx = x * cy - y * sy;
+  const ry = x * sy + y * cy;
+  const rz = z;
+  const py = ry * cp - rz * sp;
+  const pz = ry * sp + rz * cp;
+  const persp = 560 / (560 + py * 0.65);
+  const scale = 2.05 * camZoom * persp;
+  return { sx: cw * 0.5 + rx * scale, sy: ch * 0.56 - pz * scale, depth: py, scale };
+}
+
+function terrainZ(x, y) {
+  // SR-CR1 Connecting Ridge plateau with PSR crater slope in SE (+X, +Y)
+  const ridge = 14 - 0.00055 * (x * x + y * y);
+  const psrDrop = -34 * Math.exp(-((x - 115) ** 2 + (y - 82) ** 2) / 3600);
+  const hillNW = 12 * Math.exp(-((x + 65) ** 2 + (y + 70) ** 2) / 2800);
+  const craters = -4.5 * Math.exp(-((x + 42) ** 2 + (y - 78) ** 2) / 420) - 3.8 * Math.exp(-((x - 65) ** 2 + (y + 78) ** 2) / 520);
+  return ridge + psrDrop + hillNW + craters;
+}
+
+function drawScene() {
+  const cw = canvas.getBoundingClientRect().width;
+  const ch = canvas.getBoundingClientRect().height;
+  ctx.clearRect(0, 0, cw, ch);
+
+  const inEclipse = (sunAngleDeg > 245 && sunAngleDeg < 278);
+  const sunRad = sunAngleDeg * Math.PI / 180;
+  const sunVec = [Math.cos(sunRad) * 0.94, Math.sin(sunRad) * 0.94, 0.34];
+
+  // Starfield & Earth in lunar sky
+  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  for (let i = 0; i < 65; i++) {
+    const sx = ((i * 197.3) % cw);
+    const sy = ((i * 89.7) % (ch * 0.42));
+    ctx.fillRect(sx, sy, (i % 3 === 0) ? 1.8 : 1.0, (i % 3 === 0) ? 1.8 : 1.0);
+  }
+  // Luminous Earth hanging low on polar horizon
+  const ex = cw * 0.80, ey = ch * 0.16;
+  const eg = ctx.createRadialGradient(ex - 6, ey - 6, 4, ex, ey, 24);
+  eg.addColorStop(0, "#7DD3FC");
+  eg.addColorStop(0.55, "#0284C7");
+  eg.addColorStop(1, "#0B132B");
+  ctx.beginPath(); ctx.arc(ex, ey, 22, 0, Math.PI * 2); ctx.fillStyle = eg; ctx.fill();
+  ctx.strokeStyle = "rgba(125,211,252,0.45)"; ctx.lineWidth = 1.2; ctx.stroke();
+
+  // Build terrain quads (depth-sorted)
+  const step = 18;
+  const lim = 144;
+  const quads = [];
+  for (let gx = -lim; gx < lim; gx += step) {
+    for (let gy = -lim; gy < lim; gy += step) {
+      const z00 = terrainZ(gx, gy);
+      const z10 = terrainZ(gx + step, gy);
+      const z11 = terrainZ(gx + step, gy + step);
+      const z01 = terrainZ(gx, gy + step);
+      const p00 = project(gx, gy, z00);
+      const p10 = project(gx + step, gy, z10);
+      const p11 = project(gx + step, gy + step, z11);
+      const p01 = project(gx, gy + step, z01);
+      const depth = (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25;
+      // Normal for Lambertian low grazing polar shading
+      const dzx = (z10 - z00) / step;
+      const dzy = (z01 - z00) / step;
+      const nx = -dzx, ny = -dzy, nz = 1.0;
+      const nl = Math.hypot(nx, ny, nz);
+      const dot = Math.max(0, (nx * sunVec[0] + ny * sunVec[1] + nz * sunVec[2]) / nl);
+      const isPSR = (gx > 62 && gy > 36 && z00 < -2);
+      quads.push({ p00, p10, p11, p01, depth, dot, isPSR });
+    }
+  }
+  quads.sort((a, b) => b.depth - a.depth);
+  for (const q of quads) {
+    ctx.beginPath();
+    ctx.moveTo(q.p00.sx, q.p00.sy);
+    ctx.lineTo(q.p10.sx, q.p10.sy);
+    ctx.lineTo(q.p11.sx, q.p11.sy);
+    ctx.lineTo(q.p01.sx, q.p01.sy);
+    ctx.closePath();
+    if (q.isPSR) {
+      ctx.fillStyle = "#0F2942";
+      ctx.strokeStyle = "rgba(56,189,248,0.22)";
+    } else {
+      const base = inEclipse ? 24 : Math.round(38 + q.dot * 84);
+      ctx.fillStyle = `rgb(${base},${base + 4},${base + 11})`;
+      ctx.strokeStyle = `rgba(255,255,255,0.06)`;
+    }
+    ctx.fill();
+    ctx.lineWidth = 0.6;
+    ctx.stroke();
+  }
+
+  // Draw FLOAT Flexible Maglev Railway Track (Phase >= 2; extends into PSR in Phase >= 3)
+  const railPts = currentPhase >= 3
+    ? [[-115,-10], [-60,-6], [0,0], [56,28], [88,54], [116,80]]
+    : (currentPhase >= 2 ? [[-115,-10], [-60,-6], [0,0], [56,28]] : []);
+  if (railPts.length > 1) {
+    ctx.beginPath();
+    railPts.forEach(([rx, ry], idx) => {
+      const pr = project(rx, ry, terrainZ(rx, ry) + 1.5);
+      if (idx === 0) ctx.moveTo(pr.sx, pr.sy);
+      else ctx.lineTo(pr.sx, pr.sy);
+    });
+    ctx.strokeStyle = "#00A8E8";
+    ctx.lineWidth = 4.2;
+    ctx.stroke();
+    ctx.strokeStyle = "#E0F2FE";
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([5, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Animated gliding FLOAT maglev sleds!
+    for (let s = 0; s < 3; s++) {
+      const u = ((animT * 0.12 + s / 3) % 1.0) * (railPts.length - 1);
+      const seg = Math.floor(u);
+      const frac = u - seg;
+      const a = railPts[seg], b = railPts[Math.min(seg + 1, railPts.length - 1)];
+      const sx = a[0] + (b[0] - a[0]) * frac;
+      const sy = a[1] + (b[1] - a[1]) * frac;
+      const sp = project(sx, sy, terrainZ(sx, sy) + 3.5);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#E09F3E";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(sp.sx - 6, sp.sy - 4, 12, 7, 2);
+      ctx.fill(); ctx.stroke();
+    }
+  }
+
+  // Draw HVDC Power Bus from VSAT & Fusion to Core
+  if (currentPhase >= 1) {
+    const pCore = project(0, 0, terrainZ(0, 0) + 1);
+    const pVsat = project(-24, -62, terrainZ(-24, -62) + 1);
+    ctx.beginPath(); ctx.moveTo(pVsat.sx, pVsat.sy); ctx.lineTo(pCore.sx, pCore.sy);
+    ctx.strokeStyle = "rgba(224,159,62,0.75)"; ctx.lineWidth = 2.0; ctx.stroke();
+    if (currentPhase >= 4) {
+      const pFus = project(96, -56, terrainZ(96, -56) + 1);
+      ctx.beginPath(); ctx.moveTo(pFus.sx, pFus.sy); ctx.lineTo(pCore.sx, pCore.sy);
+      ctx.strokeStyle = "rgba(245,158,11,0.85)"; ctx.lineWidth = 2.4; ctx.stroke();
+    }
+  }
+
+  // Collect 3D structures for depth sorting
+  const structures = [];
+  hitTargets = [];
+
+  // 1. Landing Pad LP-1 + Blast Berm (Phase 1+)
+  structures.push({
+    id: "landing", depth: project(-115, -10, terrainZ(-115, -10)).depth,
+    draw: () => {
+      const z0 = terrainZ(-115, -10);
+      const p = project(-115, -10, z0);
+      const rx = 24 * p.scale, ry = 13 * p.scale;
+      // Blast berm ring
+      ctx.beginPath(); ctx.ellipse(p.sx, p.sy, rx * 1.25, ry * 1.25, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#334155"; ctx.strokeStyle = "#E09F3E"; ctx.lineWidth = 2.2; ctx.fill(); ctx.stroke();
+      // Sintered pad
+      ctx.beginPath(); ctx.ellipse(p.sx, p.sy, rx * 0.85, ry * 0.85, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#1E293B"; ctx.fill();
+      // Parked reusable heavy cargo lander
+      const top = project(-115, -10, z0 + 26);
+      ctx.fillStyle = "#E2E8F0"; ctx.strokeStyle = "#0B132B"; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(top.sx, top.sy);
+      ctx.lineTo(p.sx + 7 * p.scale, p.sy - 2);
+      ctx.lineTo(p.sx - 7 * p.scale, p.sy - 2);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      hitTargets.push({ id: "landing", sx: p.sx, sy: p.sy - 10, r: 28 });
+    }
+  });
+
+  // 2. VSAT Vertical Solar Towers (Phase 1+)
+  const vsatCount = currentPhase === 1 ? 2 : 4;
+  for (let i = 0; i < vsatCount; i++) {
+    const vx = -45 + i * 16, vy = -66 + (i % 2) * 8;
+    const z0 = terrainZ(vx, vy);
+    structures.push({
+      id: "vsat", depth: project(vx, vy, z0).depth,
+      draw: () => {
+        const pb = project(vx, vy, z0);
+        const pt = project(vx, vy, z0 + 34);
+        ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(pb.sx, pb.sy); ctx.lineTo(pt.sx, pt.sy); ctx.stroke();
+        // Glowing golden solar wing panel
+        ctx.fillStyle = inEclipse ? "#475569" : "#F59E0B";
+        ctx.strokeStyle = "#FEF3C7"; ctx.lineWidth = 1.1;
+        ctx.fillRect(pt.sx - 5 * pt.scale, pt.sy, 10 * pt.scale, 18 * pt.scale);
+        ctx.strokeRect(pt.sx - 5 * pt.scale, pt.sy, 10 * pt.scale, 18 * pt.scale);
+        if (i === 1) hitTargets.push({ id: "vsat", sx: pt.sx, sy: pt.sy + 10, r: 26 });
+      }
+    });
+  }
+
+  // 3. Core Sintered Habitat Domes (Phase 2+: 2 domes -> Phase 3+: 6-dome star cluster)
+  if (currentPhase >= 2) {
+    const domeCoords = currentPhase === 2
+      ? [[0, 0, 14, "#D64933", "habitat"], [-22, 12, 12, "#2A9D8F", "celss"]]
+      : [[0,0,13,"#1C2541","habitat"], [-18,-14,13,"#D64933","habitat"], [18,-14,13,"#D64933","habitat"],
+         [-26,10,12,"#2A9D8F","celss"], [26,10,12,"#2A9D8F","celss"], [0,22,12,"#3A506B","habitat"]];
+    domeCoords.forEach(([dx, dy, dr, col, mid]) => {
+      const z0 = terrainZ(dx, dy);
+      const p = project(dx, dy, z0);
+      structures.push({
+        id: mid, depth: p.depth,
+        draw: () => {
+          const rad = dr * p.scale;
+          // Base shadow
+          ctx.beginPath(); ctx.ellipse(p.sx + 4, p.sy + 2, rad * 1.15, rad * 0.65, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fill();
+          // Sintered catenary dome silhouette
+          const g = ctx.createRadialGradient(p.sx - rad * 0.3, p.sy - rad * 0.7, rad * 0.1, p.sx, p.sy - rad * 0.2, rad * 1.2);
+          g.addColorStop(0, selectedModId === mid ? "#FDE68A" : "#CBD5E1");
+          g.addColorStop(0.55, col);
+          g.addColorStop(1, "#0B132B");
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, rad, Math.PI, 0);
+          ctx.ellipse(p.sx, p.sy, rad, rad * 0.45, 0, 0, Math.PI);
+          ctx.fillStyle = g; ctx.fill();
+          ctx.strokeStyle = selectedModId === mid ? "#E09F3E" : "rgba(255,255,255,0.4)";
+          ctx.lineWidth = selectedModId === mid ? 2.2 : 1.0;
+          ctx.stroke();
+          hitTargets.push({ id: mid, sx: p.sx, sy: p.sy - rad * 0.4, r: rad + 6 });
+        }
+      });
+    });
+  }
+
+  // 4. ISRU Electrochemical Water & Regolith Plant (Phase 2+)
+  if (currentPhase >= 2) {
+    const ix = 56, iy = 28, z0 = terrainZ(ix, iy);
+    const p = project(ix, iy, z0);
+    structures.push({
+      id: "isru", depth: p.depth,
+      draw: () => {
+        const s = p.scale;
+        // Electrolysis hall box
+        ctx.fillStyle = "#0E7490"; ctx.strokeStyle = "#67E8F9"; ctx.lineWidth = 1.4;
+        ctx.fillRect(p.sx - 16 * s, p.sy - 12 * s, 24 * s, 14 * s);
+        ctx.strokeRect(p.sx - 16 * s, p.sy - 12 * s, 24 * s, 14 * s);
+        // Cryo LOX/LH2 spherical tanks
+        for (let t = 0; t < 2; t++) {
+          ctx.beginPath(); ctx.arc(p.sx + (14 + t * 10) * s, p.sy - 4 * s, 5.5 * s, 0, Math.PI * 2);
+          ctx.fillStyle = "#F8FAFC"; ctx.fill();
+          ctx.strokeStyle = "#E09F3E"; ctx.lineWidth = 1.6; ctx.stroke();
+        }
+        hitTargets.push({ id: "isru", sx: p.sx + 4, sy: p.sy - 6, r: 26 });
+      }
+    });
+  }
+
+  // 5. Phase IV 20 MWe D-He3 Non-Water DEC Fusion Plant (Phase 4)
+  if (currentPhase >= 4) {
+    const fx = 96, fy = -56, z0 = terrainZ(fx, fy);
+    const p = project(fx, fy, z0);
+    structures.push({
+      id: "fusion", depth: p.depth,
+      draw: () => {
+        const s = p.scale;
+        // Linear FRC cylinder + pulsing copper-gold coils
+        ctx.fillStyle = "#1E293B"; ctx.strokeStyle = "#F59E0B"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.roundRect(p.sx - 20 * s, p.sy - 9 * s, 40 * s, 12 * s, 5);
+        ctx.fill(); ctx.stroke();
+        // Glowing plasma core pulse
+        const pulse = 0.55 + 0.45 * Math.sin(animT * 5.0);
+        ctx.fillStyle = `rgba(56,189,248,${pulse})`;
+        ctx.fillRect(p.sx - 8 * s, p.sy - 6 * s, 16 * s, 6 * s);
+        // Twin vertical white-gold vacuum radiator wings (NO cooling towers!)
+        ctx.fillStyle = "#F8FAFC"; ctx.strokeStyle = "#E09F3E"; ctx.lineWidth = 1.3;
+        ctx.fillRect(p.sx - 18 * s, p.sy - 29 * s, 10 * s, 18 * s);
+        ctx.strokeRect(p.sx - 18 * s, p.sy - 29 * s, 10 * s, 18 * s);
+        ctx.fillRect(p.sx + 8 * s, p.sy - 29 * s, 10 * s, 18 * s);
+        ctx.strokeRect(p.sx + 8 * s, p.sy - 29 * s, 10 * s, 18 * s);
+        hitTargets.push({ id: "fusion", sx: p.sx, sy: p.sy - 14, r: 30 });
+      }
+    });
+  }
+
+  // 6. Animated Autonomous Construction Robots patrolling around base
+  const robPos = [
+    [Math.cos(animT * 0.6) * 38, Math.sin(animT * 0.6) * 32],
+    [-65 + Math.sin(animT * 0.45) * 24, 34 + Math.cos(animT * 0.45) * 14]
+  ];
+  robPos.forEach(([rx, ry]) => {
+    const p = project(rx, ry, terrainZ(rx, ry) + 2);
+    structures.push({
+      id: "robot", depth: p.depth,
+      draw: () => {
+        ctx.fillStyle = "#FACC15"; ctx.strokeStyle = "#0B132B"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    });
+  });
+
+  structures.sort((a, b) => b.depth - a.depth);
+  structures.forEach(st => st.draw());
+
+  // Clean Floating Labels for visible key modules
+  const labels = [
+    { id: "landing", txt: "LP-1 烧结着陆港", x: -115, y: -10, z: 32, ph: 1 },
+    { id: "vsat", txt: "15m VSAT 永昼光伏阵", x: -24, y: -64, z: 40, ph: 1 },
+    { id: "habitat", txt: "玄穹居住与科研群", x: 0, y: -8, z: 24, ph: 2 },
+    { id: "isru", txt: "电化学制水/MRE厂", x: 56, y: 28, z: 20, ph: 2 },
+    { id: "float", txt: "PSR 冷阱水冰区 (-230℃)", x: 114, y: 80, z: -8, ph: 3 },
+    { id: "fusion", txt: "20MWe D-³He 无水聚变站", x: 96, y: -56, z: 35, ph: 4 },
+  ];
+  ctx.font = "bold 11.5px 'Noto Sans CJK SC', sans-serif";
+  labels.filter(l => l.ph <= currentPhase).forEach(l => {
+    const p = project(l.x, l.y, terrainZ(l.x, l.y) + l.z);
+    const tw = ctx.measureText(l.txt).width + 14;
+    const sel = (l.id === selectedModId);
+    ctx.fillStyle = sel ? "#E09F3E" : "rgba(11,19,43,0.82)";
+    ctx.strokeStyle = sel ? "#FFFFFF" : "rgba(224,159,62,0.55)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.roundRect(p.sx - tw / 2, p.sy - 11, tw, 20, 4);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = sel ? "#0B132B" : "#F8FAFC";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(l.txt, p.sx, p.sy - 1);
+  });
+}
+
+// Mouse drag orbit + wheel zoom + click select
+let dragging = false, lastX = 0, lastY = 0, movedDist = 0;
+canvas.addEventListener("mousedown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; movedDist = 0; autoOrbit = false; document.getElementById("autoOrbit").checked = false; });
+window.addEventListener("mouseup", () => { dragging = false; });
+window.addEventListener("mousemove", e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  movedDist += Math.hypot(dx, dy);
+  camYaw += dx * 0.008;
+  camPitch = Math.max(0.22, Math.min(1.25, camPitch + dy * 0.006));
+  lastX = e.clientX; lastY = e.clientY;
+});
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZoom = Math.max(0.65, Math.min(1.65, camZoom * (e.deltaY > 0 ? 0.93 : 1.07)));
+}, { passive: false });
+canvas.addEventListener("click", e => {
+  if (movedDist > 6) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  for (const h of hitTargets) {
+    if (Math.hypot(mx - h.sx, my - h.sy) <= h.r) {
+      selectedModId = h.id;
+      renderInspector();
+      break;
+    }
+  }
+});
+
+function animate() {
+  animT += 0.016;
+  if (autoOrbit) camYaw += 0.0022;
+  if (document.getElementById("tab-twin").classList.contains("active")) drawScene();
+  requestAnimationFrame(animate);
+}
+
+// ===================== TAB 2: AHP-TOPSIS INTERACTIVE ENGINE =====================
+const AHP_CRITERIA = [
+  { id: "C1", name: "光照率与最长月夜", def: 24 },
+  { id: "C2", name: "水冰及挥发分可达性", def: 22 },
+  { id: "C3", name: "地形坡度与建造成本", def: 16 },
+  { id: "C4", name: "地月可达性与Δv代价", def: 11 },
+  { id: "C5", name: "对地通信与测控视界", def: 11 },
+  { id: "C6", name: "热控与辐射环境稳定", def: 9 },
+  { id: "C7", name: "钛铁矿与氦-3潜力", def: 7 },
+];
+const SITES_DATA = [
+  { id: "SR-CR1", name: "SR-CR1 沙克尔顿-德格拉什连接脊", scores: [9.6,9.2,8.7,8.4,7.6,8.2,5.2], col: "#D64933" },
+  { id: "SR-SHK", name: "SR-SHK 沙克尔顿坑南缘", scores: [9.0,9.6,6.4,8.1,7.0,7.8,5.0], col: "#3A506B" },
+  { id: "SR-DG2", name: "SR-DG2 德格拉什坑缘二区", scores: [8.1,8.7,8.3,8.3,6.6,7.9,5.1], col: "#475569" },
+  { id: "SR-CAB", name: "SR-CAB 卡比厄斯坑外缘", scores: [6.4,9.1,6.8,8.0,8.1,6.9,5.5], col: "#64748B" },
+  { id: "SR-MLT", name: "SR-MLT 马拉珀特山峰顶 (中继)", scores: [8.4,6.2,7.9,8.2,9.7,8.0,5.4], col: "#0096C7" },
+  { id: "EQ-MTP", name: "EQ-MTP 静海熔岩管天窗 (副核)", scores: [5.2,4.1,8.2,9.6,9.8,9.7,9.9], col: "#2A9D8F" },
+];
+let ahpWeights = AHP_CRITERIA.map(c => c.def);
+
+function buildAhpUI() {
+  const wrap = document.getElementById("ahpSliders");
+  wrap.innerHTML = "";
+  AHP_CRITERIA.forEach((c, idx) => {
+    const row = document.createElement("div");
+    row.className = "control-row";
+    row.innerHTML = `<label><span>${c.id} ${c.name}</span><span id="wlbl-${idx}">${ahpWeights[idx]}%</span></label>
+                     <input type="range" min="1" max="50" value="${ahpWeights[idx]}" data-idx="${idx}" />`;
+    row.querySelector("input").addEventListener("input", e => {
+      ahpWeights[idx] = parseFloat(e.target.value);
+      computeTopsis();
+    });
+    wrap.appendChild(row);
+  });
+  computeTopsis();
+}
+
+function computeTopsis() {
+  const sumW = ahpWeights.reduce((a, b) => a + b, 0);
+  const normW = ahpWeights.map(w => w / sumW);
+  normW.forEach((w, i) => {
+    const el = document.getElementById("wlbl-" + i);
+    if (el) el.textContent = (w * 100).toFixed(1) + "%";
+  });
+  const colNorms = AHP_CRITERIA.map((_, j) => Math.sqrt(SITES_DATA.reduce((s, site) => s + site.scores[j] ** 2, 0)));
+  const V = SITES_DATA.map(site => site.scores.map((val, j) => (val / colNorms[j]) * normW[j]));
+  const best = AHP_CRITERIA.map((_, j) => Math.max(...V.map(r => r[j])));
+  const worst = AHP_CRITERIA.map((_, j) => Math.min(...V.map(r => r[j])));
+  const res = SITES_DATA.map((site, i) => {
+    const dp = Math.sqrt(V[i].reduce((s, v, j) => s + (v - best[j]) ** 2, 0));
+    const dm = Math.sqrt(V[i].reduce((s, v, j) => s + (v - worst[j]) ** 2, 0));
+    return { ...site, ci: dm / (dp + dm + 1e-9) };
+  }).sort((a, b) => b.ci - a.ci);
+
+  const box = document.getElementById("topsisBars");
+  box.innerHTML = res.map((r, rank) => `
+    <div class="rank-item">
+      <div class="rank-hdr">
+        <span>#${rank + 1} ${r.name}</span>
+        <span style="color:${r.col}">TOPSIS Ci = ${r.ci.toFixed(4)}</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(r.ci * 100).toFixed(1)}%;background:${r.col};"></div>
+      </div>
+    </div>
+  `).join("");
+}
+document.getElementById("resetAhp").addEventListener("click", () => {
+  ahpWeights = AHP_CRITERIA.map(c => c.def);
+  buildAhpUI();
+});
+
+// ===================== TAB 3: INTERACTIVE FINANCIAL SIMULATOR =====================
+const FIN_YEARS = Array.from({length: 23}, (_, i) => 2028 + i);
+const BASE_CAPEX = [0.45,0.60,0.65,0.70, 1.50,1.75,1.80,1.75, 1.45,1.55,1.60,1.55,1.45, 1.65,1.70,1.65,1.55,1.45, 0.55,0.50,0.50,0.45,0.45];
+const BASE_OPEX  = [0.12,0.16,0.20,0.25, 0.40,0.50,0.60,0.72, 0.85,0.95,1.05,1.15,1.25, 1.38,1.48,1.58,1.65,1.72, 1.76,1.80,1.84,1.88,1.92];
+const BASE_HE3   = [0,0,0,0, 0,0,0,0, 0.18,0.29,0.39,0.50,0.60, 1.06,1.37,1.68,1.99,2.30, 2.52,2.74,2.96,3.18,3.40];
+const BASE_OTHER = [0.08,0.08,0.08,0.08, 0.31,0.48,0.65,0.83, 1.34,1.72,2.11,2.50,2.88, 3.45,3.84,4.23,4.61,5.00, 5.31,5.62,5.93,6.24,6.55];
+
+function runFinanceSim() {
+  const he3Scale = parseFloat(document.getElementById("slHe3").value) / 100;
+  const capexScale = parseFloat(document.getElementById("slCapex").value) / 100;
+  const revScale = parseFloat(document.getElementById("slRev").value) / 100;
+  const wacc = parseFloat(document.getElementById("slWacc").value) / 1000;
+
+  document.getElementById("lblHe3").textContent = `${Math.round(he3Scale*100)}% ($${(11*he3Scale).toFixed(1)}M/kg)`;
+  document.getElementById("lblCapex").textContent = `${Math.round(capexScale*100)}% ($${(24.8*capexScale).toFixed(1)}B)`;
+  document.getElementById("lblRev").textContent = `${Math.round(revScale*100)}%`;
+  document.getElementById("lblWacc").textContent = `${(wacc*100).toFixed(1)}%`;
+
+  const netCF = [], cumCF = [];
+  let csum = 0, npv = 0, pvRev = 0, pvCost = 0, payback = null;
+  for (let i = 0; i < FIN_YEARS.length; i++) {
+    const rev = BASE_HE3[i] * he3Scale + BASE_OTHER[i] * revScale;
+    const cost = BASE_CAPEX[i] * capexScale + BASE_OPEX[i];
+    const cf = rev - cost;
+    csum += cf;
+    netCF.push(cf);
+    cumCF.push(csum);
+    const df = Math.pow(1 + wacc, i);
+    npv += cf / df;
+    pvRev += rev / df;
+    pvCost += cost / df;
+    if (payback === null && csum > 0 && i > 5) payback = FIN_YEARS[i];
+  }
+  // Bisection IRR
+  let lo = -0.25, hi = 0.45;
+  for (let k = 0; k < 60; k++) {
+    const mid = 0.5 * (lo + hi);
+    const val = netCF.reduce((s, cf, i) => s + cf / Math.pow(1 + mid, i), 0);
+    if (val > 0) lo = mid; else hi = mid;
+  }
+  const irr = 0.5 * (lo + hi) * 100;
+  const bcr = pvRev / pvCost;
+
+  document.getElementById("kpiIrr").textContent = `IRR ${irr.toFixed(2)}%`;
+  document.getElementById("kpiNpvSub").textContent = `NPV ${npv>=0?'+':''}$${npv.toFixed(2)}B · ${payback ? payback+'年回本' : '2050后回本'}`;
+
+  document.getElementById("finSummaryBox").innerHTML = `
+    <strong>实时财务测算结果 (2028–2050)：</strong><br/>
+    • 净现值 NPV @ ${(wacc*100).toFixed(1)}%：<strong style="color:${npv>=0?'#065F46':'#D64933'}">${npv>=0?'+':''}$${npv.toFixed(2)}B USD</strong><br/>
+    • 内部收益率 IRR：<strong>${irr.toFixed(2)}%</strong> | 效益成本比 BCR：<strong>${bcr.toFixed(2)}</strong><br/>
+    • 静态投资回收年份：<strong>${payback ? payback + ' 年' : '超过2050年'}</strong>
+  `;
+  return { netCF, cumCF };
+}
+
+function drawFinanceChart() {
+  const { netCF, cumCF } = runFinanceSim();
+  const fc = document.getElementById("finCanvas");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = fc.getBoundingClientRect();
+  if (rect.width < 10) return;
+  fc.width = rect.width * dpr;
+  fc.height = rect.height * dpr;
+  const g = fc.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = rect.width, H = rect.height;
+  g.clearRect(0, 0, W, H);
+
+  const padL = 52, padR = 54, padT = 22, padB = 34;
+  const pw = W - padL - padR, ph = H - padT - padB;
+
+  const minBar = Math.min(-3, ...netCF) - 0.5, maxBar = Math.max(8, ...netCF) + 0.5;
+  const minCum = Math.min(-16, ...cumCF) - 2, maxCum = Math.max(36, ...cumCF) + 3;
+  const yBar = v => padT + ph * (1 - (v - minBar) / (maxBar - minBar));
+  const yCum = v => padT + ph * (1 - (v - minCum) / (maxCum - minCum));
+  const xPos = i => padL + (i + 0.5) * (pw / FIN_YEARS.length);
+
+  // Grid & Zero line
+  g.strokeStyle = "#E2E8F0"; g.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) {
+    const yy = padT + ph * k / 4;
+    g.beginPath(); g.moveTo(padL, yy); g.lineTo(W - padR, yy); g.stroke();
+  }
+  const y0 = yBar(0);
+  g.strokeStyle = "#0B132B"; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(padL, y0); g.lineTo(W - padR, y0); g.stroke();
+
+  // Annual net CF bars
+  const bw = Math.max(6, pw / FIN_YEARS.length * 0.64);
+  netCF.forEach((cf, i) => {
+    const x = xPos(i) - bw / 2;
+    const y = yBar(cf);
+    g.fillStyle = cf >= 0 ? "rgba(42,157,143,0.85)" : "rgba(214,73,51,0.82)";
+    g.fillRect(x, Math.min(y, y0), bw, Math.abs(y - y0));
+  });
+
+  // Cumulative CF zero dashed gold line
+  const yc0 = yCum(0);
+  g.strokeStyle = "#E09F3E"; g.lineWidth = 1.4; g.setLineDash([5, 4]);
+  g.beginPath(); g.moveTo(padL, yc0); g.lineTo(W - padR, yc0); g.stroke();
+  g.setLineDash([]);
+
+  // Cumulative CF curve
+  g.strokeStyle = "#0B132B"; g.lineWidth = 2.6;
+  g.beginPath();
+  cumCF.forEach((c, i) => {
+    const x = xPos(i), y = yCum(c);
+    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  });
+  g.stroke();
+  cumCF.forEach((c, i) => {
+    g.fillStyle = "#0B132B"; g.beginPath(); g.arc(xPos(i), yCum(c), 3, 0, Math.PI * 2); g.fill();
+  });
+
+  // Axes labels
+  g.fillStyle = "#5C677D"; g.font = "11px sans-serif"; g.textAlign = "center";
+  FIN_YEARS.forEach((yr, i) => {
+    if (i % 3 === 0 || i === FIN_YEARS.length - 1) g.fillText(yr, xPos(i), H - 10);
+  });
+  g.textAlign = "right";
+  g.fillText(`$${maxBar.toFixed(0)}B`, padL - 6, padT + 6);
+  g.fillText("$0", padL - 6, y0 + 4);
+  g.fillText(`$${minBar.toFixed(0)}B`, padL - 6, H - padB);
+  g.textAlign = "left"; g.fillStyle = "#0B132B";
+  g.fillText(`累计+$${maxCum.toFixed(0)}B`, W - padR + 4, padT + 6);
+  g.fillText("盈亏0", W - padR + 4, yc0 + 4);
+}
+
+["slHe3", "slCapex", "slRev", "slWacc"].forEach(id => {
+  document.getElementById(id).addEventListener("input", drawFinanceChart);
+});
+document.getElementById("resetFin").addEventListener("click", () => {
+  document.getElementById("slHe3").value = 100;
+  document.getElementById("slCapex").value = 100;
+  document.getElementById("slRev").value = 100;
+  document.getElementById("slWacc").value = 65;
+  drawFinanceChart();
+});
+
+// Boot
+resizeCanvas();
+updatePhaseKPIs();
+updateThermalTelemetry();
+buildAhpUI();
+runFinanceSim();
+animate();
+</script>
+</body>
+</html>
