@@ -28,13 +28,14 @@ moonproject/
 │   ├── 望舒玄穹_国际月球科研站无人自主建造系统总体设计报告.docx   # 3.8万+字 52页 正式排版Word报告 (26图12表)
 │   ├── 望舒玄穹_国际月球科研站无人自主建造系统总体设计报告.pdf    # 高清矢量导出PDF版报告
 │   ├── 望舒玄穹_总体设计报告_Markdown版.md                   # 结构化Markdown源码版报告
-│   ├── 望舒玄穹_国际月球科研站路演汇报.pptx                  # 38页 高审美16:9路演PPT (含定时演讲者备注)
+│   ├── 望舒玄穹_国际月球科研站路演汇报.pptx                  # 38页 重制编辑排版16:9路演PPT (零阴影/去AI化/含真人演讲备注)
 │   ├── 望舒玄穹_国际月球科研站路演汇报.pdf                   # PPT高清导出PDF
 │   ├── 望舒玄穹_国际月球科研站_A2海报.pdf                    # 严格 ISO A2 (420×594mm) 矢量打印海报
 │   ├── 望舒玄穹_国际月球科研站_A2海报.png                    # 300 DPI 超高清展板海报 (4961×7016 px)
-│   ├── 望舒玄穹_国际月球科研站路演视频.mp4                   # 1080p AI神经语音配音+硬字幕路演视频 (<10 min)
-│   ├── 望舒玄穹_路演字幕.srt                                 # 精确时间轴中文字幕文件
-│   └── 路演逐字稿与分镜时间轴脚本.md                         # 完整逐字演讲稿与分镜时间轴
+│   ├── 望舒玄穹_国际月球科研站路演画面母版_无配音.mp4        # 10分22秒 1080p无配音纯画面母版 (供剪映/PR直接配音剪辑)
+│   ├── 望舒玄穹_路演字幕.srt                                 # 精确对齐10分22秒时间轴的广播级中文字幕
+│   ├── 望舒玄穹_路演口播讲稿与分镜配音台本.md                # 真人口播自然讲稿、28镜分镜表、术语读法与剪映操作指南
+│   └── 望舒玄穹_路演口播讲稿与分镜配音台本.docx              # 打印/iPad大字提词版Word配音台本 (含停顿与重音标色)
 ├── models_3d/                                             # 【可直接切片3D打印实体模型库】
 │   ├── wangshu_habitat_dome.stl                           # 1:200 “玄穹”肋拱悬链栖息穹顶 (水密STL)
 │   ├── mortise_tenon_lunar_brick.stl                      # 1:2 中式燕尾榫卯自锁月壤砖 (水密STL)
@@ -47,14 +48,14 @@ moonproject/
 │   ├── official/                                          # NASA LRO LOLA 实测DEM、SVS南极图、JPL FLOAT、KSC EDS
 │   ├── generated/                                         # 12幅统一航天气韵高精度概念渲染与任务徽标LOGO
 │   └── charts/                                            # 16幅300 DPI出版级工程计算图、建筑平面与财务分析图
-└── scripts/                                               # 全链路可复现Python建模、制图、STL、文档、海报与视频脚本
+└── scripts/                                               # 全链路可复现Python建模、制图、STL、文档、海报与路演套件脚本
 ```
 
 ---
 
 ## 一键复现构建流程
 
-所有数据、图表、3D 模型、报告、PPT、A2 海报及路演视频均由 Python 工程流水线自动生成，保证全套成果数据 100% 严格同源一致：
+所有数据、图表、3D 模型、报告、PPT、A2 海报及真人配音路演套件均由 Python 工程流水线自动生成，保证全套成果数据 100% 严格同源一致：
 
 ```bash
 python3 scripts/00_engineering_model.py        # 工程物理/热辐射/AHP-TOPSIS/23年财务模拟 -> data/master_specs.json
@@ -62,7 +63,7 @@ python3 scripts/01_generate_charts_part1.py    # 基于真实 LRO LOLA DEM 绘�
 python3 scripts/02_generate_charts_part2.py    # 绘制图09–15 (无水DEC聚变/制水PFD/CELSS/甘特/财务/FMEA)
 python3 scripts/03_generate_3d_stl_models.py   # 导出3套可3D打印水密STL模型与预览图16
 python3 scripts/04_build_word_report.py        # 生成3.8万+字Word正式报告与Markdown版
-python3 scripts/05_build_pptx.py               # 生成38页带演讲备注路演PPT
+python3 scripts/05_build_pptx.py               # 生成38页重制编辑排版路演PPT
 python3 scripts/06_build_a2_poster.py          # 渲染ISO A2 (420×594mm) 300DPI海报
-python3 scripts/07_build_pitch_video.py        # 合成1080p AI配音带字幕路演视频 (<10 min)
+python3 scripts/07_build_human_pitch_kit.py    # 生成10分22秒真人口播讲稿(MD/DOCX)+SRT字幕+1080p无配音画面母版
 ```
