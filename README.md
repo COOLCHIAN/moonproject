@@ -32,9 +32,9 @@ moonproject/
 │   ├── 望舒玄穹_国际月球科研站路演汇报.pdf                   # PPT高清导出PDF
 │   ├── 望舒玄穹_国际月球科研站_A2海报.pdf                    # 严格 ISO A2 (420×594mm) 矢量打印海报
 │   ├── 望舒玄穹_国际月球科研站_A2海报.png                    # 300 DPI 超高清展板海报 (4961×7016 px)
-│   ├── 望舒玄穹_国际月球科研站路演画面母版_无配音.mp4        # 10分22秒 1080p无配音纯画面母版 (供剪映/PR直接配音剪辑)
-│   ├── 望舒玄穹_路演字幕.srt                                 # 精确对齐10分22秒时间轴的广播级中文字幕
-│   ├── 望舒玄穹_路演口播讲稿与分镜配音台本.md                # 真人口播自然讲稿、28镜分镜表、术语读法与剪映操作指南
+│   ├── 望舒玄穹_国际月球科研站路演画面母版_无配音.mp4        # 9分24秒 1080p无配音纯画面母版 (严格<10 min，供剪映/PR直接配音)
+│   ├── 望舒玄穹_路演字幕.srt                                 # 精确对齐9分24秒时间轴的广播级中文字幕
+│   ├── 望舒玄穹_路演口播讲稿与分镜配音台本.md                # 真人口播自然讲稿、26镜分镜表、术语读法与剪映操作指南
 │   └── 望舒玄穹_路演口播讲稿与分镜配音台本.docx              # 打印/iPad大字提词版Word配音台本 (含停顿与重音标色)
 ├── models_3d/                                             # 【可直接切片3D打印实体模型库】
 │   ├── wangshu_habitat_dome.stl                           # 1:200 “玄穹”肋拱悬链栖息穹顶 (水密STL)
@@ -65,5 +65,5 @@ python3 scripts/03_generate_3d_stl_models.py   # 导出3套可3D打印水密STL�
 python3 scripts/04_build_word_report.py        # 生成3.8万+字Word正式报告与Markdown版
 python3 scripts/05_build_pptx.py               # 生成38页重制编辑排版路演PPT
 python3 scripts/06_build_a2_poster.py          # 渲染ISO A2 (420×594mm) 300DPI海报
-python3 scripts/07_build_human_pitch_kit.py    # 生成10分22秒真人口播讲稿(MD/DOCX)+SRT字幕+1080p无配音画面母版
+python3 scripts/07_build_human_pitch_kit.py    # 生成9分24秒(<10 min)真人口播讲稿(MD/DOCX)+SRT字幕+1080p无配音母版
 ```
