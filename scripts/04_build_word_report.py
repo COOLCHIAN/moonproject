@@ -14,10 +14,15 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn, nsdecls
+from docx.opc.part import Part
+from docx.opc.packuri import PackURI
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from report_content_part1 import get_chapters_1_to_5
 from report_content_part2 import get_chapters_6_to_10
+
+_SVG_EMBED_COUNTER = 0
 
 BASE = "/home/antigravity/COOLCHIAN/moonproject"
 DATA_PATH = os.path.join(BASE, "data", "master_specs.json")
@@ -139,15 +144,17 @@ def add_rich_paragraph(doc, text, indent_first=True, space_after=6):
     elif indent_first:
         p.paragraph_format.first_line_indent = Cm(0.74)
 
-    parts = re.split(r"(\*\*.*?\*\*)", text)
+    parts = re.split(r"(\*\*.*?\*\*|`[^`]+`)", text)
     for part in parts:
         if not part:
             continue
         if part.startswith("**") and part.endswith("**"):
             r = p.add_run(part[2:-2])
             set_run_font(r, size_pt=10.5, bold=True, color=NAVY_RGB)
+        elif part.startswith("`") and part.endswith("`"):
+            r = p.add_run(part[1:-1])
+            set_run_font(r, size_pt=9.8, bold=True, color=SLATE_RGB)
         else:
-            # Also bold leading bullet label before "——" or "："
             r = p.add_run(part)
             set_run_font(r, size_pt=10.5, bold=False, color=DARK_RGB)
     return p
@@ -208,7 +215,8 @@ def add_styled_table(doc, caption, headers, rows):
     sp.paragraph_format.space_after = Pt(6)
 
 
-def add_styled_figure(doc, rel_path, caption, width_in=6.1):
+def add_styled_figure(doc, rel_path, caption, width_in=6.15):
+    global _SVG_EMBED_COUNTER
     abs_path = os.path.join(BASE, rel_path)
     if not os.path.exists(abs_path):
         print("WARNING: missing figure:", abs_path)
@@ -219,7 +227,36 @@ def add_styled_figure(doc, rel_path, caption, width_in=6.1):
     p_img.paragraph_format.space_after = Pt(3)
     p_img.paragraph_format.keep_with_next = True
     run = p_img.add_run()
-    run.add_picture(abs_path, width=Inches(width_in))
+    inline = run.add_picture(abs_path, width=Inches(width_in))
+
+    # Native OOXML Vector SVG embedding (Microsoft Word 2019+/365, WPS Office, LibreOffice PDF)
+    stem, ext = os.path.splitext(abs_path)
+    svg_path = stem + ".svg"
+    if ext.lower() == ".png" and os.path.exists(svg_path):
+        _SVG_EMBED_COUNTER += 1
+        with open(svg_path, "rb") as sf:
+            svg_bytes = sf.read()
+        svg_part = Part(
+            PackURI(f"/word/media/vector_chart_{_SVG_EMBED_COUNTER:03d}.svg"),
+            "image/svg+xml",
+            svg_bytes,
+            doc.part.package,
+        )
+        svg_rid = doc.part.relate_to(svg_part, RT.IMAGE)
+        blip = inline._inline.graphic.graphicData.pic.blipFill.blip
+        ext_lst = blip.find(qn("a:extLst"))
+        if ext_lst is None:
+            ext_lst = OxmlElement("a:extLst")
+            blip.append(ext_lst)
+        svg_ext = parse_xml(
+            '<a:ext xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+            'uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}">'
+            '<asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" '
+            f'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+            f'r:embed="{svg_rid}"/>'
+            '</a:ext>'
+        )
+        ext_lst.append(svg_ext)
 
     p_cap = doc.add_paragraph()
     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -273,7 +310,7 @@ def build_cover_and_frontmatter(doc, M):
         ["设计主题", "国际月球科研站无人自主建造任务（南极主核 + 马拉珀特中继 + 静海氦-3副核）"],
         ["核心选址坐标", "主站 SR-CR1 沙克尔顿-德格拉什连接脊 (89.45°S, 137.40°W) | 副核 EQ-MTP 静海熔岩管 (8.33°N, 33.22°E)"],
         ["规划实施周期", "2028 — 2045 年（四阶段18年建设 · 运营财务评估延展至2050年）"],
-        ["全套交付成果", "总体设计报告(DOCX/PDF) · 38页路演PPT · ISO-A2海报 · 3套可打印STL模型 · 3D数字孪生网页 · 8分钟配音路演视频"],
+        ["全套交付成果", "纯矢量图表报告(DOCX/PDF) · 38页路演PPT · 3套ISO-A2展板海报 · 3套STL模型 · 3D网页 · 9分24秒真人配音路演套件"],
         ["编制完成日期", "2026 年 12 月"],
     ]
     mt = doc.add_table(rows=len(meta_rows), cols=2)

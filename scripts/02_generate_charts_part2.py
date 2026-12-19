@@ -333,10 +333,15 @@ def fig12_construction_tech_workflow():
         yc = positions[i][1] + positions[i][3] / 2
         ax.annotate("", xy=(x2, yc), xytext=(x1, yc), arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=2.2, mutation_scale=15))
 
-    # Connector from Stage 3 down to Stage 4
-    ax.annotate("", xy=(positions[4][0] + 1.8, positions[4][1] + positions[4][3] + 0.12),
-                xytext=(positions[3][0] + 1.65, positions[3][1] - 0.12),
-                arrowprops=dict(arrowstyle="-|>", color=CORAL, lw=2.2, connectionstyle="bar,fraction=-0.06", mutation_scale=15))
+    # Connector from Stage 3 down to Stage 4 cleanly through the y=3.35 corridor (never crosses Stage 6!)
+    sx3 = positions[3][0] + positions[3][2] / 2
+    sy3 = positions[3][1] - 0.10
+    sx4 = positions[4][0] + positions[4][2] / 2
+    sy4 = positions[4][1] + positions[4][3] + 0.10
+    ymid = 3.35
+    ax.plot([sx3, sx3, sx4], [sy3, ymid, ymid], color=CORAL, lw=2.2, solid_capstyle="round")
+    ax.annotate("", xy=(sx4, sy4), xytext=(sx4, ymid),
+                arrowprops=dict(arrowstyle="-|>", color=CORAL, lw=2.2, mutation_scale=15))
 
     # Arrows bottom row left->right
     for i in [4, 5]:
@@ -442,7 +447,7 @@ def fig14_financial_capex_revenue_npv():
                             wedgeprops=dict(width=0.42, edgecolor="white", linewidth=2),
                             textprops=dict(fontsize=8.2, fontweight="bold", color=NAVY))
     ax1.text(0, 0.08, "18年总CAPEX", ha="center", va="center", fontsize=9, color=ASH, fontweight="bold")
-    ax1.text(0, -0.14, f"${fin['capex_18yr_b_usd']:.1f}B\n(¥{fin['capex_18yr_b_cny']:.0f}亿)", ha="center", va="center", fontsize=11, color=CORAL, fontweight="bold")
+    ax1.text(0, -0.14, f"${fin['capex_18yr_b_usd']:.1f}B\n(¥{fin['capex_18yr_b_cny']*10:,.0f}亿)", ha="center", va="center", fontsize=11, color=CORAL, fontweight="bold")
     ax1.set_title("(a) 多元混合融资结构策划 (政府+PPP+绿债/预售+基金)", fontsize=10.8, fontweight="bold", color=NAVY, pad=6)
 
     # Panel (b): 5 Commercial Revenue Streams Stacked Area (2028-2050)
